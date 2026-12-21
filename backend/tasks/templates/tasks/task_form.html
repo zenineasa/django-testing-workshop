@@ -1,0 +1,27 @@
+{% extends "tasks/base.html" %}
+{% block title %}{{ page_title }} · TaskFlow{% endblock %}
+{% block content %}
+<section class="form-panel">
+    <a class="back-link" href="{% url 'task_list' %}">← Back to tasks</a>
+    <p class="eyebrow">TASK DETAILS</p>
+    <h1>{{ page_title }}</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-field">
+            <label for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+            {% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-field">
+            <label for="{{ form.description.id_for_label }}">Description <span class="muted">(optional)</span></label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Save task</button>
+            <a class="button secondary" href="{% url 'task_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

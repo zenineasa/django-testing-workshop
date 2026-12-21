@@ -1,0 +1,64 @@
+{% extends "tasks/base.html" %}
+{% block title %}Tasks · TaskFlow{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR WORKSPACE</p>
+        <h1>Tasks</h1>
+        <p class="muted">Keep track of what matters.</p>
+    </div>
+    <a class="button primary" href="{% url 'task_create' %}">＋ New task</a>
+</section>
+
+<section class="stats" aria-label="Task summary">
+    <div class="stat"><strong>{{ total_count }}</strong><span>Total</span></div>
+    <div class="stat"><strong>{{ pending_count }}</strong><span>Pending</span></div>
+    <div class="stat"><strong>{{ completed_count }}</strong><span>Completed</span></div>
+</section>
+
+<form class="toolbar" method="get" action="{% url 'task_list' %}">
+    <label class="search-label" for="task-search">Search tasks</label>
+    <input id="task-search" name="q" type="search" value="{{ query }}" placeholder="Search title or description…">
+    <label class="filter-label" for="status-filter">Show</label>
+    <select id="status-filter" name="status">
+        <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
+        <option value="pending" {% if status == "pending" %}selected{% endif %}>Pending</option>
+        <option value="completed" {% if status == "completed" %}selected{% endif %}>Completed</option>
+    </select>
+    <button class="button secondary" type="submit">Apply</button>
+</form>
+
+<section class="task-list" aria-label="Task list">
+    {% for task in tasks %}
+    <article class="task-card {% if task.is_completed %}is-complete{% endif %}" data-task-card>
+        <div class="task-main">
+            <form method="post" action="{% url 'task_toggle' task.pk %}">
+                {% csrf_token %}
+                <button class="check-button" type="submit" aria-label="{% if task.is_completed %}Mark pending{% else %}Mark complete{% endif %}">
+                    {% if task.is_completed %}✓{% else %}○{% endif %}
+                </button>
+            </form>
+            <div>
+                <h2>{{ task.title }}</h2>
+                {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+                <small>{% if task.is_completed %}Completed{% else %}Pending{% endif %}</small>
+            </div>
+        </div>
+        <div class="task-actions">
+            <a href="{% url 'task_edit' task.pk %}">Edit</a>
+            <form method="post" action="{% url 'task_delete' task.pk %}" onsubmit="return confirm('Delete this task?');">
+                {% csrf_token %}
+                <button class="link-button danger" type="submit">Delete</button>
+            </form>
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-state" data-empty-state>
+        <div class="empty-icon">✓</div>
+        <h2>No tasks found</h2>
+        <p>Try another search, or create a task to get started.</p>
+        <a class="button primary" href="{% url 'task_create' %}">Create a task</a>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

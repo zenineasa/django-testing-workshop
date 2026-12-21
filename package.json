@@ -1,0 +1,16 @@
+{
+  "name": "django-testing-workshop",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "node --check frontend/static/js/task-list.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "jsdom": "^26.0.0",
+    "vitest": "^3.1.0"
+  }
+}
